@@ -20,7 +20,7 @@ behind the latest release, still take the latest.
 | E2E | **Playwright** | Its own `e2e/` workspace + a CI job. |
 | Build | match the artifact, **ESM-only** | `tsdown` or `bun build --compile` for Bun libs/CLIs; Vite/esbuild for extensions. Ship ESM only — no CJS/dual publishing. Type checking (`bun check`) is separate from build. |
 | Release | **Tegami** | Successor to Changesets. npm trusted publishing via OIDC. |
-| Git hooks | **husky** + **lint-staged** | lint-staged runs `oxlint --fix` on staged files, then `bun fmt --staged` formats and re-stages them. |
+| Git hooks | **a Bun script**, no husky or lint-staged | `.githooks/pre-commit` runs `bun run staged` (`scripts/staged.ts`): `oxlint --fix` on the staged files, then `bun fmt --staged`, both re-staged. A file with unstaged changes too is refused, as `bun fmt --staged` refuses it. `prepare` sets `core.hooksPath`. |
 
 ## Monorepo layout
 
@@ -51,8 +51,8 @@ to stale `dist`.
 
 Keep script names consistent across repos: `start`, `dev`, `lint`
 (`oxlint && bun fmt --check`), `fix` (`oxlint --fix && bun fmt`), `test`, and the
-composite gate `checks` = `bun run lint && bun check && bun run test`. `prepare: husky`,
-`tegami: bun scripts/tegami.mts`.
+composite gate `checks` = `bun run lint && bun check && bun run test`. `prepare: git config core.hooksPath .githooks || true`,
+`staged: bun scripts/staged.ts`, `tegami: bun scripts/tegami.mts`.
 
 Type checking and formatting are the Bun built-ins `bun check` and `bun fmt`, so
 there's no `typecheck`, `format`, `check` or `fmt` script. A `check` or `fmt` script

@@ -9,6 +9,6 @@ applies.
   into projects.
 - [`changelog/`](changelog/) → repos that release with Tegami. Teaches agents to write
   `.tegami/<slug>.md` entries.
-- [`post-cutoff/`](post-cutoff/) → every repo. A script that lists git, `gh` and GitHub
-  features newer than a model's training cutoff, pointing to official docs and skills.
-  Re-copy it when it's updated here.
+
+A project imprinted before `post-cutoff` was dropped may still have
+`.claude/skills/post-cutoff/`: delete it.

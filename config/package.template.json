@@ -27,9 +27,7 @@
     "fix": "oxlint --fix && bun fmt",
     "test": "bun test",
     "checks": "bun run lint && bun check && bun run test",
-    "prepare": "husky"
-  },
-  "lint-staged": {
-    "*": ["oxlint --fix --no-error-on-unmatched-pattern"]
+    "prepare": "git config core.hooksPath .githooks || true",
+    "staged": "bun scripts/staged.ts"
   }
 }

@@ -41,18 +41,14 @@ can also install any of them without imprinting:
 
 | Skill | What it does |
 | --- | --- |
-| [`post-cutoff`](skills/post-cutoff/) | A script that lists git, `gh` and GitHub features newer than a model's training cutoff, pointing to official docs and skills. |
 | [`changelog`](skills/changelog/) | Writes [Tegami](https://tegami.fuma-nama.dev) changelog entries. |
 
 ```bash
 # into the current project
 npx skills add gkurt/imprint --skill changelog
 
-# for every project (-g)
-npx skills add gkurt/imprint --skill post-cutoff -g
-
 # or with the GitHub CLI
-gh skill install gkurt/imprint post-cutoff
+gh skill install gkurt/imprint changelog
 ```
 
 ## Make it yours

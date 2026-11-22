@@ -32,13 +32,18 @@ meaningfully, show the diff and ask before replacing.
    | [`config/gitattributes`](config/gitattributes) | `.gitattributes` (LF line endings; in an existing repo, then run `git add --renormalize .` and commit what it changes) |
    | [`config/package.template.json`](config/package.template.json) | `package.json` (fill placeholders; merge into an existing one) |
    | [`config/tsconfig.project.json`](config/tsconfig.project.json) | `packages/<pkg>/tsconfig.json` in monorepos |
-   | [`config/husky-pre-commit`](config/husky-pre-commit) | `.husky/pre-commit` (then `bunx husky init` / set `chmod +x`) |
+   | [`config/pre-commit`](config/pre-commit) | `.githooks/pre-commit` (executable: `git add --chmod=+x`; `prepare` points `core.hooksPath` at it) |
+   | [`config/staged.ts`](config/staged.ts) | `scripts/staged.ts` (the hook's `staged` script: `oxlint --fix`, then `bun fmt --staged`) |
 
    Then install the tooling at its latest version (the template carries no versions):
 
    ```bash
-   bun add -d @types/bun oxlint oxlint-tsgolint husky lint-staged
+   bun add -d @types/bun oxlint oxlint-tsgolint
    ```
+
+   If the repo has husky and lint-staged, replace them with the hook above: delete
+   `.husky/` and the `lint-staged` key, `bun remove husky lint-staged`, and run `bun i`
+   so `prepare` moves `core.hooksPath` off `.husky/_`.
 
    TypeScript is pinned to 7.1, which is still pre-release. Install the newest 7.1
    tag: `rc` once `npm view typescript dist-tags` shows a `7.1.0-rc`, `beta` until then.
@@ -53,7 +58,7 @@ meaningfully, show the diff and ask before replacing.
    `bun fmt --doctor`, move the settings into `bunfig.toml`, delete the old config,
    and remove the packages it lists.
 
-   The dotless names (`oxlintrc.json`, `editorconfig`, `gitignore`, `gitattributes`, `husky-pre-commit`) are stored
+   The dotless names (`oxlintrc.json`, `editorconfig`, `gitignore`, `gitattributes`) are stored
    that way so they don't take effect inside this repo — **rename on copy**.
 
 3. **IDE settings** — [`ide/`](ide/). Copy `extensions.json` and `settings.json`
@@ -91,7 +96,7 @@ meaningfully, show the diff and ask before replacing.
 | Folder | Contains |
 | --- | --- |
 | [`stack/`](stack/) | Runtime/language/library preferences + per-archetype setup notes. **Read first.** |
-| [`config/`](config/) | Drop-in config files: tsconfig, Oxlint (+ local rules plugin), bunfig (+ `bun fmt` config), editorconfig, gitignore, gitattributes, package.json template, husky hook. |
+| [`config/`](config/) | Drop-in config files: tsconfig, Oxlint (+ local rules plugin), bunfig (+ `bun fmt` config), editorconfig, gitignore, gitattributes, package.json template, pre-commit hook and its `staged` script. |
 | [`ide/`](ide/) | `.vscode` extensions + settings. |
 | [`agents/`](agents/) | `AGENTS.md` base and `CLAUDE.md` pointer. |
 | [`ci/`](ci/) | GitHub Actions: CI + Tegami release/PR-preview workflows, and the `scripts/tegami.mts` config. |
