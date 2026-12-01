@@ -88,8 +88,9 @@ meaningfully, show the diff and ask before replacing.
 
 8. **Finish**: install deps (`bun i`), run `bun run checks`, and fix anything the
    linter/formatter flags. Report what you changed, which skills you installed or
-   skipped, and what still needs the user's hand (npm trusted-publishing setup, an
-   Actions permission the organization blocks).
+   skipped, and what still needs the user's hand (the `npm trust` command from
+   [`github/settings.md`](github/settings.md#actions--publishing), filled in for each
+   published package; an Actions permission the organization blocks).
 
 ## Directory map
 

@@ -101,4 +101,6 @@ Read `stack/README.md` first to decide the archetype.
 - Install deps and run the aggregate check (`bun run checks`). Fix what
   lint/format flags.
 - Summarize what you copied, merged, and skipped (and why).
-- Flag what needs the user's hands: npm trusted publishing, secrets.
+- Flag what needs the user's hands: npm trusted publishing (give them the filled-in
+  `npm trust github …` command from `github/settings.md`; it needs their one-time
+  code), secrets.

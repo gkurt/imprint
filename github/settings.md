@@ -53,6 +53,16 @@ gh repo edit \
 
   In an organization, the org's Actions settings must allow it first. If the
   call is refused, report it as one for the user's hand.
-- **npm trusted publishing**: on npmjs.com, configure the package to trust this
-  repo's `release.yml`. No `NPM_TOKEN` secret needed — `id-token: write` handles OIDC.
+- **npm trusted publishing**: trust this repo's `release.yml` to publish the
+  package. No `NPM_TOKEN` secret needed — `id-token: write` handles OIDC. One
+  command per published package; it asks for the npm one-time code, so hand it to
+  the user to run rather than running it yourself:
+
+  ```bash
+  npm trust github <package> --file release.yml --repo <owner>/<repo> --allow-publish --allow-stage-publish
+  npm trust list <package>   # confirm: repository <owner>/<repo>, permissions publish, stage publish
+  ```
+
+  The package has to exist on npm already; for a new name, publish a placeholder
+  version first.
 - For docs sites: Settings → Pages → source = GitHub Actions.
