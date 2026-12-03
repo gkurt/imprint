@@ -49,8 +49,13 @@ crates.io trusted publishing is set up per crate, and a crate has to exist befor
 
 1. Push. `release.yml` opens the Version Packages PR. That run asks for no crates.io token.
 2. From the PR's head commit, the user publishes the crates with their own `cargo login`. Run `cargo publish --workspace` (add `--exclude <crate>` for a single-target crate, then `cargo publish` inside its folder). This is permanent, and an agent's sandbox may refuse it.
-3. The user sets up a trusted publisher for each crate on crates.io: Settings → Trusted Publishing → GitHub, `<owner>/<repo>`, workflow `release.yml`. They also run `npm trust` for each npm package ([`github/settings.md`](../github/settings.md#actions--publishing)).
+3. The user sets up a trusted publisher for each crate on crates.io: Settings → Trusted Publishing → GitHub, `<owner>/<repo>`, workflow `release.yml`. crates.io also takes it over its API, `POST /api/v1/trusted_publishing/github_configs` with `{"github_config":{"crate","repository_owner","repository_name","workflow_filename","environment":null}}` and the user's token in `Authorization` (one call per crate; a token without the `trusted-publishing` scope may be refused). They also run `npm trust` for each npm package ([`github/settings.md`](../github/settings.md#actions--publishing)).
 4. Merge the PR. The publish run gets a crates.io token, finds the crates already at that version and skips them, and publishes npm.
 
 Every later release is just merging the Version Packages PR.
+
+### After a publish
+
+- **A new npm version is not installable for a few minutes.** The registry holds it first: it answers 404, and a second publish of that version fails with `409 Cannot publish over previously staged version`. Wait and look again; never re-run the release job to retry it.
+- **Install the release into a consumer before calling it done.** A package that ships TypeScript sources can pass its own checks and still break an app. A `.mjs` that a source imports needs a `.d.mts` beside it, because the repo's `allowJs` doesn't reach `node_modules`. Anything Node loads itself, like a Vite plugin from a config, must be JavaScript, because Node strips no types under `node_modules`. A test over `package.json`'s `files` and `exports` keeps both true.
 
