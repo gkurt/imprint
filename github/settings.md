@@ -63,10 +63,6 @@ gh repo edit \
   npm trust list <package>   # confirm: repository <owner>/<repo>, permissions publish, stage publish
   ```
 
-  Then, on npmjs.com, open the package's Settings → Trusted publishing and tick
-  **Allow npm dist-tag** on that publisher. It's off by default, and the CLI has
-  no flag for it. Tegami moves `latest` with `npm dist-tag add`.
-
   The package has to exist on npm already; for a new name, publish a placeholder
   version first.
 - **crates.io trusted publishing** (repos that also publish crates, with
