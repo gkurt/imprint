@@ -103,4 +103,5 @@ Read `stack/README.md` first to decide the archetype.
 - Summarize what you copied, merged, and skipped (and why).
 - Flag what needs the user's hands: npm trusted publishing (give them the filled-in
   `npm trust github …` command from `github/settings.md`; it needs their one-time
-  code), secrets.
+  code), for Rust crates their first `cargo publish` and each crate's crates.io trusted
+  publisher (`ci/README.md` § Rust crates), secrets.

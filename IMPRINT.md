@@ -72,7 +72,10 @@ meaningfully, show the diff and ask before replacing.
    See [`ci/README.md`](ci/README.md). Use `ci.yml` always; add the Tegami
    `release.yml` + PR-preview pair for publishable packages, plus
    [`ci/tegami.mts`](ci/tegami.mts) → `scripts/tegami.mts` (fill in the repo slug
-   and the primary package name).
+   and the primary package name). A repo that also publishes Rust crates uses
+   [`ci/release-cargo.yml`](ci/release-cargo.yml) as its `release.yml` and the
+   `cargo()` plugin, and lays out its manifests per
+   [`ci/README.md` § Rust crates](ci/README.md#rust-crates).
 
 6. **Agent skills** — [`skills/`](skills/). Install every skill there except `imprint`
    that fits the project into `.claude/skills/<name>/`. Each skill's entry in
@@ -90,7 +93,8 @@ meaningfully, show the diff and ask before replacing.
    linter/formatter flags. Report what you changed, which skills you installed or
    skipped, and what still needs the user's hand (the `npm trust` command from
    [`github/settings.md`](github/settings.md#actions--publishing), filled in for each
-   published package; an Actions permission the organization blocks).
+   published package; for crates, their first publish and each crate's crates.io
+   trusted publisher; an Actions permission the organization blocks).
 
 ## Directory map
 

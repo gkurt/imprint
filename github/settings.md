@@ -65,4 +65,11 @@ gh repo edit \
 
   The package has to exist on npm already; for a new name, publish a placeholder
   version first.
+- **crates.io trusted publishing** (repos that also publish crates, with
+  [`ci/release-cargo.yml`](../ci/release-cargo.yml)): on crates.io, each crate's
+  Settings → Trusted Publishing → add a GitHub publisher: owner `<owner>`, repository
+  `<repo>`, workflow `release.yml`. No `CARGO_REGISTRY_TOKEN` secret; the workflow
+  exchanges its OIDC token with `rust-lang/crates-io-auth-action`. A crate must exist
+  first, so its first version is published by hand
+  ([`ci/README.md`](../ci/README.md#first-release)). Hand both steps to the user.
 - For docs sites: Settings → Pages → source = GitHub Actions.

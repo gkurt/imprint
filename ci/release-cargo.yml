@@ -1,0 +1,56 @@
+# Release via Tegami (https://tegami.fuma-nama.dev), for a repo that also publishes
+# Rust crates to crates.io. Use it in place of release.yml; ci/README.md
+# § Rust crates says how the Cargo.toml files have to be laid out for it.
+#
+# `tegami ci` versions when pending .tegami/*.md changelogs exist (opening a
+# "Version Packages" PR via the github plugin), otherwise it publishes from the
+# committed .tegami/publish-lock.yaml: the npm packages and the crates.
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
+permissions:
+  contents: write # commit version bumps, push the Version Packages branch
+  id-token: write # npm and crates.io trusted publishing (OIDC) — no NPM_TOKEN, no crates.io token
+  pull-requests: write # open the Version Packages PR
+
+jobs:
+  release:
+    name: Version & publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      - uses: oven-sh/setup-bun@v2
+      - run: bun i
+
+      # `cargo publish` builds each crate before it uploads it, so the job needs whatever
+      # `cargo build` needs: the toolchain (rustup reads rust-toolchain.toml) and any
+      # system libraries the crates link (e.g. libfreetype-dev libfontconfig1-dev for Skia).
+      - run: rustup show
+      - uses: Swatinem/rust-cache@v2
+
+      # A short-lived crates.io token from each crate's trusted publisher. Only a run with
+      # no pending changelogs publishes; a run that opens the Version Packages PR needs no
+      # token, and asking for one before the publisher is set up fails the job.
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: crates-io
+        if: hashFiles('.tegami/*.md') == ''
+
+      - name: Version & publish
+        run: bun run tegami ci
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-io.outputs.token }}

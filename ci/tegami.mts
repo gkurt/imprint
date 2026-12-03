@@ -6,9 +6,14 @@
 // published package's version stands in for the whole release.
 //
 // Placeholders to fill in: <owner>/<repo> and <primary-package>.
+//
+// Publishing Rust crates too: uncomment the `cargo` import and `cargo()`, and use
+// release-cargo.yml (ci/README.md § Rust crates). One `syncBump` group then holds
+// the npm packages and the crates, so they all release at one version.
 
 import { tegami } from 'tegami';
 import { runCli } from 'tegami/cli';
+// import { cargo } from 'tegami/plugins/cargo';
 import { github } from 'tegami/plugins/github';
 
 const paper = tegami({
@@ -20,6 +25,7 @@ const paper = tegami({
   },
 
   plugins: [
+    // cargo(),
     github({
       repo: '<owner>/<repo>',
       versionPr: {
