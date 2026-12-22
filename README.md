@@ -14,7 +14,7 @@
 reach for every time I start (or clean up) a project, packaged so an AI agent can
 apply them for me in one step.
 
-Instead of copy-pasting `tsconfig.json` / `.oxlintrc.json` / CI workflows between
+Instead of copy-pasting `tsconfig.json` / `bunfig.toml` / CI workflows between
 repos and re-explaining my house style to every new agent, it all lives here:
 stack preferences, drop-in configs, IDE settings, agent instructions, CI and
 release workflows, and a GitHub settings checklist. See the

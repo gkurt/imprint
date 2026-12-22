@@ -1,4 +1,4 @@
-// Local Oxlint rules for conventions no built-in rule covers.
+// Local lint rules for conventions no built-in rule covers. `bunfig.toml` `[lint]` loads them.
 
 // `use*` names are reserved for hooks. A variable initialized with something that can't be a function isn't one.
 const NON_FUNCTION_INITS = new Set([

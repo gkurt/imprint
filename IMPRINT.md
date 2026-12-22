@@ -18,47 +18,45 @@ meaningfully, show the diff and ask before replacing.
 
 1. **Read [`stack/README.md`](stack/README.md) first.** It's the philosophy — the
    runtime, language, and library defaults everything else assumes (Bun +
-   TypeScript + Oxlint + `bun fmt`/`bun check` + ESM). Decide the project archetype before copying files.
+   TypeScript + `bun lint`/`bun fmt`/`bun check` + ESM). Decide the project archetype before copying files.
 
 2. **Config files** — [`config/`](config/). Copy into the repo root:
    | Source | Destination |
    | --- | --- |
    | [`config/tsconfig.json`](config/tsconfig.json) | `tsconfig.json` |
-   | [`config/oxlintrc.json`](config/oxlintrc.json) | `.oxlintrc.json` |
-   | [`config/oxlint-plugin.js`](config/oxlint-plugin.js) | `scripts/oxlint-plugin.js` (local rules `.oxlintrc.json` loads) |
-   | [`config/bunfig.toml`](config/bunfig.toml) | `bunfig.toml` (includes the `[fmt]` formatter config) |
+   | [`config/lint-plugin.js`](config/lint-plugin.js) | `scripts/lint-plugin.js` (local rules `[lint]` in `bunfig.toml` loads) |
+   | [`config/bunfig.toml`](config/bunfig.toml) | `bunfig.toml` (includes the `[lint]` linter and `[fmt]` formatter config) |
    | [`config/editorconfig`](config/editorconfig) | `.editorconfig` |
    | [`config/gitignore`](config/gitignore) | `.gitignore` |
    | [`config/gitattributes`](config/gitattributes) | `.gitattributes` (LF line endings; in an existing repo, then run `git add --renormalize .` and commit what it changes) |
    | [`config/package.template.json`](config/package.template.json) | `package.json` (fill placeholders; merge into an existing one) |
    | [`config/tsconfig.project.json`](config/tsconfig.project.json) | `packages/<pkg>/tsconfig.json` in monorepos |
-   | [`config/pre-commit`](config/pre-commit) | `.githooks/pre-commit` (executable: `git add --chmod=+x`; `prepare` points `core.hooksPath` at it) |
-   | [`config/staged.ts`](config/staged.ts) | `scripts/staged.ts` (the hook's `staged` script: `oxlint --fix`, then `bun fmt --staged`) |
+   | [`config/pre-commit`](config/pre-commit) | `.githooks/pre-commit` (executable: `git add --chmod=+x`; `prepare` points `core.hooksPath` at it; it runs the `staged` script) |
 
    Then install the tooling at its latest version (the template carries no versions):
 
    ```bash
-   bun add -d @types/bun oxlint oxlint-tsgolint
+   bun add -d @types/bun typescript
    ```
 
-   If the repo has husky and lint-staged, replace them with the hook above: delete
-   `.husky/` and the `lint-staged` key, `bun remove husky lint-staged`, and run `bun i`
-   so `prepare` moves `core.hooksPath` off `.husky/_`.
+   Linting, formatting and type checking need no packages: `bun lint`, `bun fmt` and
+   `bun check` are built into Bun 1.5+ (`bun upgrade` if `bun --version` is older).
+   Replace what the repo already has:
 
-   TypeScript is pinned to 7.1, which is still pre-release. Install the newest 7.1
-   tag: `rc` once `npm view typescript dist-tags` shows a `7.1.0-rc`, `beta` until then.
-   Once `latest` is 7.1 or newer, install plain `typescript` like everything else.
+   - **Oxlint or ESLint**: run `bun lint --doctor --no-script` before copying
+     `bunfig.toml` to see what runs natively. Move the project's own rules into `[lint]`,
+     delete the old config (`bun lint` fails when it finds one beside our `[lint]`), and
+     remove the packages (`oxlint`, `oxlint-tsgolint`, …). `eslint-disable` and
+     `oxlint-disable` comments keep working.
+   - **Prettier or Oxfmt**: run `bun fmt --doctor`, move the settings into `[fmt]`,
+     delete the old config, and remove the packages it lists.
+   - **husky and lint-staged**: use the hook above. Delete `.husky/` and the
+     `lint-staged` key, `bun remove husky lint-staged`, and run `bun i` so `prepare`
+     moves `core.hooksPath` off `.husky/_`.
+   - **An earlier imprint**: also delete `scripts/oxlint-plugin.js` and
+     `scripts/staged.ts`.
 
-   ```bash
-   bun add -d typescript@beta   # typescript@rc once the rc tag is 7.1
-   ```
-
-   Formatting and type checking need no packages: `bun fmt` and `bun check` are
-   built into Bun 1.4.4+. If the repo already has Prettier or Oxfmt, run
-   `bun fmt --doctor`, move the settings into `bunfig.toml`, delete the old config,
-   and remove the packages it lists.
-
-   The dotless names (`oxlintrc.json`, `editorconfig`, `gitignore`, `gitattributes`) are stored
+   The dotless names (`editorconfig`, `gitignore`, `gitattributes`) are stored
    that way so they don't take effect inside this repo — **rename on copy**.
 
 3. **IDE settings** — [`ide/`](ide/). Copy `extensions.json` and `settings.json`
@@ -101,7 +99,7 @@ meaningfully, show the diff and ask before replacing.
 | Folder | Contains |
 | --- | --- |
 | [`stack/`](stack/) | Runtime/language/library preferences + per-archetype setup notes. **Read first.** |
-| [`config/`](config/) | Drop-in config files: tsconfig, Oxlint (+ local rules plugin), bunfig (+ `bun fmt` config), editorconfig, gitignore, gitattributes, package.json template, pre-commit hook and its `staged` script. |
+| [`config/`](config/) | Drop-in config files: tsconfig, bunfig (+ `bun lint` and `bun fmt` config), local lint rules plugin, editorconfig, gitignore, gitattributes, package.json template, pre-commit hook. |
 | [`ide/`](ide/) | `.vscode` extensions + settings. |
 | [`agents/`](agents/) | `AGENTS.md` base and `CLAUDE.md` pointer. |
 | [`ci/`](ci/) | GitHub Actions: CI + Tegami release/PR-preview workflows, and the `scripts/tegami.mts` config. |
@@ -110,7 +108,7 @@ meaningfully, show the diff and ask before replacing.
 
 ## Principles behind the choices
 
-- **One toolchain per job**: Oxlint (not ESLint), Bun for everything else — runtime, package manager, tests, formatting (`bun fmt`, not Prettier) and type checking (`bun check`, not `tsc`).
+- **One toolchain per job**: Bun for everything — runtime, package manager, tests, linting (`bun lint`, not ESLint or Oxlint), formatting (`bun fmt`, not Prettier) and type checking (`bun check`, not `tsc`).
 - **Run source in dev, ship built code**: the `<pkg>@dev` export condition.
 - **Modern but strict**: TypeScript 7.1, ESM-only, `strict` + `noUncheckedIndexedAccess`.
 - **`AGENTS.md` is canonical**; every other assistant file points at it. It holds only what every task needs — mechanical rules go in lint/format/tsconfig, task-specific ones in skills.

@@ -2,8 +2,8 @@
 
 Copy both into the repo's `.vscode/` directory.
 
-- [`extensions.json`](extensions.json) → `.vscode/extensions.json` — recommends Oxc (`oxc.oxc-vscode`) + EditorConfig + **TypeScript (Native Preview)** (`TypeScriptTeam.native-preview`), which is the extension that speaks to the TypeScript 7 native language server. Nothing else; the Oxc extension runs Oxlint, replacing ESLint.
-- [`settings.json`](settings.json) → `.vscode/settings.json` — Oxlint fixes on save, single-quote preference, and pins the workspace TypeScript version. Format-on-save is off: `bun fmt` has no language server or editor extension, so formatting happens in `bun run fix` and the pre-commit hook (`bun fmt --staged`). It's set to `false` explicitly so a user-level setting doesn't hand the file to VS Code's built-in formatter, which disagrees with `bun fmt`.
+- [`extensions.json`](extensions.json) → `.vscode/extensions.json` — recommends EditorConfig + **TypeScript (Native Preview)** (`TypeScriptTeam.native-preview`), which is the extension that speaks to the TypeScript 7 native language server. Nothing else: `bun lint` has no language server yet, and the Oxc extension needs the `oxlint` package.
+- [`settings.json`](settings.json) → `.vscode/settings.json` — single-quote preference, and pins the workspace TypeScript version. Format-on-save is off: `bun lint` and `bun fmt` have no language server or editor extension, so both run in `bun run fix` and the pre-commit hook (`--staged`). It's set to `false` explicitly so a user-level setting doesn't hand the file to VS Code's built-in formatter, which disagrees with `bun fmt`.
 
 ## TypeScript 7 in the editor
 

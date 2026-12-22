@@ -11,16 +11,16 @@ behind the latest release, still take the latest.
 
 | Concern | Default | Notes |
 | --- | --- | --- |
-| Runtime & package manager | **Bun** ≥ 1.4.4 | `bunfig.toml` with isolated linker. `bun i`, `bun test`, `bun run`. 1.4.4 is the first with both `bun fmt` and `bun check` as used here. |
-| Language | **TypeScript 7.1**, strict, ESM | `"type": "module"`, `nodenext`, `verbatimModuleSyntax`, `.ts` extension imports. 7.1 is still pre-release: install it by its npm tag (see [`IMPRINT.md`](../IMPRINT.md) step 2). |
+| Runtime & package manager | **Bun** ≥ 1.5.0 | `bunfig.toml` with isolated linker. `bun i`, `bun test`, `bun run`. 1.5.0 is the first with `bun lint` as used here, beside `bun fmt` and `bun check`. |
+| Language | **TypeScript 7.1**, strict, ESM | `"type": "module"`, `nodenext`, `verbatimModuleSyntax`, `.ts` extension imports. Install plain `typescript`. |
 | Type checker | **`bun check`** | Bun's built-in checker: reads `tsconfig.json`, reports the same errors as TS7 `tsc`, follows 7.1, and never emits. No `typecheck` script and no `tsc` call; keep `tsc` only to emit `.d.ts`. The `typescript` package stays as a dev dep for the editor: `TypeScriptTeam.native-preview` + `js/ts.experimental.useTsgo` (see [`ide/`](../ide/)). |
-| Lint | **Oxlint** | Replaces ESLint. Has the React Compiler rules built in and runs type-aware rules via `oxlint-tsgolint`. |
+| Lint | **`bun lint`** | Bun's built-in linter, replacing ESLint and Oxlint. Never add either. Config is the `[lint]` section of `bunfig.toml`. Has the React Compiler rules built in, runs type-aware rules on `bun check`'s types, and loads local rules from `scripts/lint-plugin.js`. |
 | Format | **`bun fmt`** | Bun's built-in Prettier-compatible formatter, replacing Oxfmt. Never add Prettier or Oxfmt. Config is the `[fmt]` section of `bunfig.toml`; it sorts imports. |
 | Testing | **`bun test`** | Config in `bunfig.toml` (`onlyFailures = true`). Vitest only for non-Bun libs. |
 | E2E | **Playwright** | Its own `e2e/` workspace + a CI job. |
 | Build | match the artifact, **ESM-only** | `tsdown` or `bun build --compile` for Bun libs/CLIs; Vite/esbuild for extensions. Ship ESM only — no CJS/dual publishing. Type checking (`bun check`) is separate from build. |
 | Release | **Tegami** | Successor to Changesets. npm trusted publishing via OIDC. |
-| Git hooks | **a Bun script**, no husky or lint-staged | `.githooks/pre-commit` runs `bun run staged` (`scripts/staged.ts`): `oxlint --fix` on the staged files, then `bun fmt --staged`, both re-staged. A file with unstaged changes too is refused, as `bun fmt --staged` refuses it. `prepare` sets `core.hooksPath`. |
+| Git hooks | **Bun's `--staged`**, no husky or lint-staged | `.githooks/pre-commit` runs `bun run staged`: `bun lint --staged --fix`, then `bun fmt --staged`, both re-staging what they fix. A file with unstaged changes too is checked as staged, and refused only if it needs a fix. `prepare` sets `core.hooksPath`. |
 
 ## Monorepo layout
 
@@ -50,17 +50,21 @@ to stale `dist`.
 ## Script vocabulary
 
 Keep script names consistent across repos: `start`, `dev`, `lint`
-(`oxlint && bun fmt --check`), `fix` (`oxlint --fix && bun fmt`), `test`, and the
+(`bun lint && bun fmt --check`), `fix` (`bun lint --no-script --fix && bun fmt`), `test`, and the
 composite gate `checks` = `bun run lint && bun check && bun run test`. `prepare: git config core.hooksPath .githooks || true`,
-`staged: bun scripts/staged.ts`, `tegami: bun scripts/tegami.mts`.
+`staged: bun lint --no-script --staged --fix && bun fmt --staged`, `tegami: bun scripts/tegami.mts`.
 
 Type checking and formatting are the Bun built-ins `bun check` and `bun fmt`, so
 there's no `typecheck`, `format`, `check` or `fmt` script. A `check` or `fmt` script
 would shadow the built-in of the same name.
 
+`lint` shadows `bun lint` on purpose, so that both spellings also check formatting.
+Only inside the `lint` script itself is `bun lint` the linter; everywhere else (other
+scripts, hooks, CI, the terminal) pass `--no-script` to reach it with flags.
+
 ## Libraries by need
 
-- **Schema / validation**: **Zod v4** — always `import * as z from 'zod/v4'` (Oxlint bans bare `zod` and `zod/v3`). Use `@standard-schema/spec` for schema-agnostic public APIs.
+- **Schema / validation**: **Zod v4** — always `import * as z from 'zod/v4'` (`bun lint` bans bare `zod` and `zod/v3`). Use `@standard-schema/spec` for schema-agnostic public APIs.
 - **Web / sites**: **Astro** (v6) + MDX/RSS/sitemap, deployed to GitHub Pages. **React 19** (`react-jsx` runtime).
 - **React Compiler**: always on, via the **Rust port** (`oxc-transform-react`) — not `babel-plugin-react-compiler`. See [React Compiler](#react-compiler) below.
 - **Styling / UI**: **Tailwind CSS v4** (`@tailwindcss/vite`), **shadcn**, `clsx` + `tailwind-merge`, `class-variance-authority` / `tailwind-variants`, `tw-animate-css`. **`@base-ui/react`** for primitives. Icons via `react-icons` or `lucide-react`. Fonts via `@fontsource-variable/geist`.
@@ -87,8 +91,8 @@ the compiler.
   in place of `true`, e.g. `compiler: { compilationMode: 'annotation' }` to
   adopt it gradually in an existing codebase. `logDiagnostics: true` prints
   recoverable bail-outs.
-- **Lint**: nothing extra. The React Compiler rules are already built into Oxlint
-  ([`config/oxlintrc.json`](../config/oxlintrc.json)).
+- **Lint**: nothing extra. The React Compiler rules are already built into `bun lint`
+  ([`config/bunfig.toml`](../config/bunfig.toml) `[lint]`).
 
 The integration is still marked experimental. For an existing production app,
 turn it on in a branch and run the e2e suite before merging.
@@ -98,5 +102,5 @@ turn it on in a branch and run the e2e suite before merging.
 - **Bun library / CLI monorepo** — the dominant style. Everything above applies. Start from `config/package.template.json`, add `packages/<pkg>` with the dev/prod-condition exports.
 - **Standalone ESM library** — single package, **ESM-only** (`"type": "module"`, `exports` with an `import` condition only, no `main`/CJS). Build `dist` with `tsdown`. Don't dual-publish CJS — consumers on modern Node/Bun don't need it.
 - **Vite + React app** — Vite 8 with `@vitejs/plugin-react` and `compiler: true` (see [React Compiler](#react-compiler)), Tailwind v4 via `@tailwindcss/vite`, shadcn on `@base-ui/react`. In `tsconfig.json` add `"DOM"` and `"DOM.Iterable"` to `lib` and `"vite/client"` to `types`. Scripts: `dev` = `vite`, `build` = `vite build`, `start` = `vite preview`. Component tests use `bun test` with `happy-dom` + `@testing-library/react`; Playwright covers e2e.
-- **VS Code extension** — Vite lib mode or esbuild, `vscode` externalized. ESLint is tolerated here (the one place Oxlint doesn't fully fit).
+- **VS Code extension** — Vite lib mode or esbuild, `vscode` externalized. ESLint is tolerated here (the one place `bun lint` may not fully fit).
 - **Astro site** — `extends: astro/tsconfigs/strict`, Tailwind v4, shadcn, deploy to Pages. React islands get `react({ compiler: true })` (see [React Compiler](#react-compiler)).

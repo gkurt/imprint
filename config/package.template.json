@@ -23,11 +23,11 @@
   "scripts": {
     "start": "bun src/index.ts",
     "dev": "bun --watch src/index.ts",
-    "lint": "oxlint && bun fmt --check",
-    "fix": "oxlint --fix && bun fmt",
+    "lint": "bun lint && bun fmt --check",
+    "fix": "bun lint --no-script --fix && bun fmt",
     "test": "bun test",
     "checks": "bun run lint && bun check && bun run test",
     "prepare": "git config core.hooksPath .githooks || true",
-    "staged": "bun scripts/staged.ts"
+    "staged": "bun lint --no-script --staged --fix && bun fmt --staged"
   }
 }
