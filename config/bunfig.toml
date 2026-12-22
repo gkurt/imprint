@@ -40,6 +40,30 @@ suspicious = "warn"
 # Escape hatch: `// eslint-disable-next-line typescript/no-explicit-any -- <why>`.
 "typescript/no-explicit-any" = "error"
 
+# Likely bugs. `smart` still allows `== null`.
+"eqeqeq" = ["error", "smart"]
+"no-self-compare" = "error"
+"no-constructor-return" = "error"
+"array-callback-return" = "error"
+"unicorn/throw-new-error" = "error"
+"unicorn/no-instanceof-array" = "error"
+"bun/no-unhandled-emitter-errors" = "warn"
+"bun/no-unportable-commands" = "warn"
+# A disable comment has to name its rules.
+"unicorn/no-abusive-eslint-disable" = "error"
+
+# Imports and exports.
+"import/no-cycle" = "warn"
+"import/no-duplicates" = "error"
+"import/no-mutable-exports" = "error"
+"unicorn/prefer-node-protocol" = "error"
+"typescript/no-import-type-side-effects" = "error"
+
+# Tests.
+"bun:test/no-identical-title" = "error"
+"bun:test/no-standalone-expect" = "error"
+"bun:test/no-commented-out-tests" = "warn"
+
 # Shape: braces only for multi-line bodies, early returns over `else`, no nested lonely `if`s, short files.
 "curly" = ["error", "multi-or-nest", "consistent"]
 "no-else-return" = ["error", { allowElseIf = false }]
@@ -54,6 +78,9 @@ suspicious = "warn"
 "typescript/switch-exhaustiveness-check" = "error"
 "typescript/no-unnecessary-type-assertion" = "warn"
 "typescript/no-deprecated" = "warn"
+"typescript/consistent-type-exports" = "error"
+"typescript/prefer-optional-chain" = "warn"
+"typescript/use-unknown-in-catch-callback-variable" = "warn"
 # Numbers only: `{count && <X />}` renders `0`, so compare explicitly (`count > 0`). Strings, objects and nullable booleans stay allowed.
 "typescript/strict-boolean-expressions" = [
   "error",
@@ -94,6 +121,8 @@ suspicious = "warn"
 "react/exhaustive-effect-dependencies" = "off"
 # https://react.dev/learn/you-might-not-need-an-effect
 "react/no-deriving-state-in-effects" = "warn"
+# `setItems([...items, item])` loses updates when `items` is stale; pass a function.
+"bun/react-prefer-updater-function" = "warn"
 # Fast Refresh only works when a component module exports nothing but components. Drop for libraries.
 "react/only-export-components" = "warn"
 # `use*` names are for hooks only; effects need a comment above or a named function.
